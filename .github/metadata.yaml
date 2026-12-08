@@ -1,9 +1,0 @@
-# .github/metadata.yaml
-description: "Post a video on X through the X API v2 over an HTTP client: OAuth 2.0 consent with PKCE, rotating tokens, chunked media upload and posts."
-topics:
-  - compositions
-  - x
-homepage: "https://rule.codes"
-readme:
-  family: L
-class: composition
