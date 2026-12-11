@@ -8,8 +8,7 @@ import IETF_RFC_8259
 import IETF_RFC_9110
 
 extension X.API {
-    /// The X API v2 for one X app, over an HTTP client. It keeps nothing between calls.
-    @frozen
+    // UNFROZEN: a client gains settings, such as its host, beside its HTTP client and credential.
     public struct Client: Sendable {
         public let client: HTTP.Client
         public let credential: Credential
@@ -28,8 +27,6 @@ extension X.API.Client {
 }
 
 extension X.API.Client {
-    /// The address where a person signs in with X and grants `scopes`; X sends them on to `redirect` with `state`
-    /// and a code. The code is bound to `verifier` by its SHA-256 (PKCE, method S256), and only `verifier` takes it.
     public func consent(state: String, redirect: String, scopes: [String], verifier: String) -> String {
         Self.consent + "?"
             + Self.form([
@@ -40,7 +37,6 @@ extension X.API.Client {
             ])
     }
 
-    /// The tokens for `code`, which X handed to `redirect`, with the `verifier` its consent named.
     public func token(code: String, redirect: String, verifier: String) async throws(Error) -> Token {
         try await token([
             ("code", code), ("grant_type", "authorization_code"), ("redirect_uri", redirect),
@@ -48,12 +44,10 @@ extension X.API.Client {
         ])
     }
 
-    /// New tokens in place of the spent `refresh` token.
     public func token(refreshing refresh: String) async throws(Error) -> Token {
         try await token([("refresh_token", refresh), ("grant_type", "refresh_token")])
     }
 
-    /// The token endpoint, with the app's id and secret as Basic authorization: a confidential client.
     func token(_ fields: [(String, String)]) async throws(Error) -> Token {
         let basic = Array((credential.id + ":" + credential.secret).utf8).map { Byte($0) }.base64
             .encoded()
@@ -75,14 +69,12 @@ extension X.API.Client {
         )
     }
 
-    /// The signed-in account.
     public func me(access: String) async throws(Error) -> X.API.User {
         let data = try Self.data(try accepted(try await get(Self.api + "/users/me", access: access)))
         guard let id = data["id"]?.string else { throw .unreadable("id") }
         return X.API.User(id: id, username: data["username"]?.string ?? id)
     }
 
-    /// The PKCE challenge of `verifier`: its SHA-256 in base64url without padding.
     static func challenge(_ verifier: String) -> String {
         NIST.FIPS.`180`.`4`.SHA256.digest(Array(verifier.utf8).map { Byte($0) }).bytes.base64URL
             .encoded()

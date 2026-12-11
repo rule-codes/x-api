@@ -1,6 +1,5 @@
 extension X.API {
-    /// A post on X: its id, its text as X keeps it, and the keys of the media attached to it.
-    @frozen
+    // UNFROZEN: a record of X that gains fields as the package reads more of a post.
     public struct Post: Sendable, Hashable {
         public let id: String
         public let text: String
@@ -15,6 +14,5 @@ extension X.API {
 }
 
 extension X.API.Post {
-    /// The address of the post on X; it holds for any account.
     public var address: String { "https://x.com/i/status/" + id }
 }
