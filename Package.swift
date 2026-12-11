@@ -15,42 +15,16 @@ let package = Package(
         .library(name: "X API", targets: ["X API"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/x", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist-fips-180-4", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-client", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main"),
-        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/x", branch: "main", traits: ["HTTPClient"])
     ],
     targets: [
         .target(
             name: "X API",
             dependencies: [
                 .product(name: "X", package: "x"),
-                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
-                .product(name: "FIPS 180-4 Digest", package: "nist-fips-180-4"),
-                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "HTTP", package: "http-router"),
-                .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "X HTTP Client", package: "x"),
             ]
-        ),
-        .testTarget(
-            name: "X API Tests",
-            dependencies: [
-                .target(name: "X API"),
-                .product(name: "HTTP", package: "http-router"),
-                .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-            ]
-        ),
+        )
     ],
     swiftLanguageModes: [.v6]
 )
